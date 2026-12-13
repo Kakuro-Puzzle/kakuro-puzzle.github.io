@@ -17,7 +17,7 @@ depoda çalışır: private yapma önerme (siteler kapanır).
 
 | Uygulama | Depo | Canlı adres | Dosyalar |
 |---|---|---|---|
-| Kakuro bulmacası | `Kakuro-Puzzle/kakuro-bulmaca-app` | https://kakuro-puzzle.github.io/kakuro-bulmaca-app/ | `index.html` (tüm oyun), `sw.js`, `manifest.webmanifest`, `fonts/`, `icons/` |
+| Kakuro bulmacası | `Kakuro-Puzzle/kakuro-puzzle.github.io` | https://kakuro-puzzle.github.io/ | `index.html` (tüm oyun), `sw.js`, `manifest.webmanifest`, `fonts/`, `icons/` |
 | Robotu Eve Götür (4–6 yaş kodlama oyunu) | `robotu-eve-app/robotu-eve-app.github.io` | https://robotu-eve-app.github.io/ | `index.html` (tüm oyun), `sw.js`, `manifest.webmanifest`, ikonlar |
 | Namaz Vakti (81 il, ilçeler, Diyanet yöntemi) | `namazvakti-app/namazvakti-app.github.io` | https://namazvakti-app.github.io/ | `index.html` (il/ilçe verisi `const D=[...]` tek satırda), `calc.js` (vakit hesabı), `notify.js` (kalıcı bildirim), `sw.js`, `day.jpg`, `night.jpg` |
 
@@ -99,6 +99,12 @@ Uygulamaya özel kontroller:
 
 - Kakuro README'deki oyun linki düzeltildi; "Yeni"/seviye değişiminde, başlanmış bulmaca için
   "Yeni bulmaca?" onay penceresi eklendi (`askNew`, `#ask`).
+- Kakuro: açılışta başlangıç ekranı (Oyuna başla / Devam et / Oyun kuralları, `#start`) ve Menü
+  düğmesi eklendi.
+- Kakuro zorluk ayarı: kolay ve orta bulmacalar `simpleSolve` (kombinasyon kesişimi + tek aday +
+  gizli tek) ile tamamen çözülebilir olmalı ve başta en az `LV[..].first` kutu hemen bulunabilmeli;
+  kolayda en uzun dizi 4, ortada 5. Zor `propagate` (güçlü aday elemesi) ile çözülür. Seviyeyi
+  ayarlamak için `LV` içindeki `max`, `first`, `bias` değerleri değiştirilir.
 - Robot: süre bölüm kazanılınca dolup ebeveyn süre ekleyince oyunun kilitli kalması
   düzeltildi (`solved` bayrağı; sonraki bölüme geçer).
 - Namaz Vakti: Kadıköy koordinatı `40.991,29.027` yapıldı; 922 ilçe ve 81 il merkezi

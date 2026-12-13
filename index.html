@@ -208,13 +208,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const LV={kolay:{n:6,d:.2,name:'Kolay'},orta:{n:8,d:.2,name:'Orta'},zor:{n:10,d:.2,name:'Zor'}};
+// n: tahta boyu, d: siyah kutu yoğunluğu, max: en uzun dizi, tech: çözüm için gereken teknik,
+// first: oyunun başında hemen bulunabilecek en az kutu sayısı, bias: tek kombinasyonlu toplamlara eğilim.
+const LV={kolay:{n:6,d:.2,max:4,tech:'simple',first:3,bias:2,name:'Kolay'},
+          orta:{n:8,d:.2,max:5,tech:'simple',first:2,bias:1,name:'Orta'},
+          zor:{n:10,d:.2,max:9,tech:'full',bias:0,name:'Zor'}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- Üretici ---------- */
 function runLen(g,r,c,dr,dc){let n=1,i=r-dr,j=c-dc;while(i>=0&&j>=0&&g[i][j]){n++;i-=dr;j-=dc}i=r+dr;j=c+dc;while(i<g.length&&j<g.length&&g[i][j]){n++;i+=dr;j+=dc}return n}
-function genLayout(N,dens){
+function genLayout(N,dens,max){
   for(let t=0;t<2000;t++){
     const g=Array.from({length:N},(_,r)=>Array.from({length:N},(_,c)=>r>0&&c>0?1:0));
     for(let r=1;r<N;r++)for(let c=1;c<N;c++)if(Math.random()<dens){g[r][c]=0;g[N-r][N-c]=0}
@@ -222,10 +226,11 @@ function genLayout(N,dens){
     while(ch){ch=false;
       for(let r=1;r<N;r++)for(let c=1;c<N;c++)if(g[r][c]){
         const h=runLen(g,r,c,0,1),v=runLen(g,r,c,1,0);
-        if(h<2||v<2){g[r][c]=0;g[N-r][N-c]=0;ch=true}
+        // tek kutuluk dizi olmaz; çok uzun diziler rastgele bir yerden bölünür
+        if(h<2||v<2||(h>max||v>max)&&Math.random()<.35){g[r][c]=0;g[N-r][N-c]=0;ch=true}
       }}
     const cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(g[r][c])cells.push(r*N+c);
-    if(cells.length<(N-1)*(N-1)*.6)continue;
+    if(cells.length<(N-1)*(N-1)*.55)continue;
     const seen=new Set([cells[0]]),st=[cells[0]];
     while(st.length){const x=st.pop(),r=x/N|0,c=x%N;for(const[a,b]of[[r+1,c],[r-1,c],[r,c+1],[r,c-1]])if(a>=0&&b>=0&&a<N&&b<N&&g[a][b]&&!seen.has(a*N+b)){seen.add(a*N+b);st.push(a*N+b)}}
     if(seen.size===cells.length)return g;
@@ -271,25 +276,54 @@ function propagate(g,runs,cr){
 }
 
 function setSums(runs,sol){runs.forEach(R=>R.sum=R.cells.reduce((s,[r,c])=>s+sol[r][c],0))}
-// Tepe tırmanma: aday elemesiyle tam çözülemeyen kutulardan birinin rakamını değiştir,
-// belirsizliği artırmayan değişikliği tut. Sonuç: tek çözümlü ve tahminsiz çözülebilir bulmaca.
+// Basit (insan gibi) çözücü: bir kutunun adayları, yatay ve dikey toplamının olası
+// kombinasyonlarının kesişimidir. Tek adayı kalan kutu ya da bir rakamın dizide
+// gidebileceği tek kutu doldurulur. Kolay ve orta bulmacalar yalnızca bununla çözülebilir.
+const CB={};for(let m=0;m<1024;m+=2){const k=MS[m]+'/'+PC[m];(CB[k]=CB[k]||[]).push(m)}
+function simpleSolve(g,runs,cr){
+  const val=g.map(r=>r.map(()=>0)),cand=g.map(r=>r.map(x=>x?1022:0)),cells=whiteCells(g);
+  let left=cells.length,first=-1;
+  while(left){let placed=0;const allow=[],req=[],pm=[];
+    runs.forEach((R,i)=>{let p=0;R.cells.forEach(([r,c])=>{if(val[r][c])p|=1<<val[r][c]});pm[i]=p;
+      const free=R.cells.filter(([r,c])=>!val[r][c]);let A=0,Q=1022;
+      for(const m of CB[R.sum+'/'+R.cells.length]||[]){if((m&p)!==p)continue;const rest=m&~p;
+        if(free.every(([r,c])=>cand[r][c]&rest)){A|=rest;Q&=rest}}
+      allow[i]=A;req[i]=A?Q:0});
+    for(const[r,c]of cells)if(!val[r][c]){const a=cr[r][c];cand[r][c]&=allow[a.h]&allow[a.v]&~pm[a.h]&~pm[a.v]}
+    const todo=[];
+    for(const[r,c]of cells)if(!val[r][c]&&PC[cand[r][c]]===1)todo.push([r,c,31-Math.clz32(cand[r][c])]);
+    runs.forEach((R,i)=>{for(let d=1;d<=9;d++)if(req[i]>>d&1){const w=R.cells.filter(([r,c])=>!val[r][c]&&cand[r][c]>>d&1);if(w.length===1)todo.push([w[0][0],w[0][1],d])}});
+    for(const[r,c,d]of todo)if(!val[r][c]){val[r][c]=d;cand[r][c]=1<<d;left--;placed++}
+    if(first<0)first=placed;
+    if(!placed)break;
+  }
+  return{left,first,val};
+}
+// Bulmacanın seviyeye uygunluğu: 0 = uygun. Kolay/orta: basit çözücüyle tamamı çözülmeli ve
+// başta en az `first` kutu hemen bulunabilmeli. Zor: güçlü aday elemesiyle çözülebilmeli.
+function score(L,g,runs,cr){
+  if(L.tech==='simple'){const s=simpleSolve(g,runs,cr);return{v:s.left*10+Math.max(0,L.first-s.first),open:s.val.map(r=>r.map(x=>!x))}}
+  const p=propagate(g,runs,cr);return{v:p.extra,open:p.cand.map(r=>r.map(m=>PC[m]>1))};
+}
+// Tepe tırmanma: çözülemeyen kutulardan birinin rakamını değiştir, puanı kötüleştirmeyen
+// değişikliği tut. Sonuç: tek çözümlü, seviyesine uygun ve tahminsiz çözülebilir bulmaca.
 function generate(lv){
   const L=LV[lv];
   while(true){
-    const g=genLayout(L.n,L.d);if(!g)continue;
+    const g=genLayout(L.n,L.d,L.max);if(!g)continue;
     const{runs,cr}=buildRuns(g),cells=whiteCells(g);
-    const sol=fill(g,runs,cr,0);if(!sol)continue;
+    const sol=fill(g,runs,cr,L.bias);if(!sol)continue;
     setSums(runs,sol);
-    let last=propagate(g,runs,cr);
-    for(let it=0;it<200;it++){
-      if(last.extra===0)return{g,runs,sol};
-      const amb=cells.filter(([r,c])=>PC[last.cand[r][c]]>1);
-      const[r,c]=amb[Math.random()*amb.length|0],a=cr[r][c];
+    let last=score(L,g,runs,cr);
+    for(let it=0;it<250;it++){
+      if(last.v===0)return{g,runs,sol};
+      let pool=cells.filter(([r,c])=>last.open[r][c]);if(!pool.length)pool=cells;
+      const[r,c]=pool[Math.random()*pool.length|0],a=cr[r][c];
       const usedD=new Set([...runs[a.h].cells,...runs[a.v].cells].map(([x,y])=>sol[x][y]));
       const opts=[1,2,3,4,5,6,7,8,9].filter(d=>!usedD.has(d));if(!opts.length)continue;
       const old=sol[r][c];sol[r][c]=opts[Math.random()*opts.length|0];setSums(runs,sol);
-      const nx=propagate(g,runs,cr);
-      if(nx.extra<=last.extra)last=nx;else{sol[r][c]=old;setSums(runs,sol)}
+      const nx=score(L,g,runs,cr);
+      if(nx.v<=last.v)last=nx;else{sol[r][c]=old;setSums(runs,sol)}
     }
   }
 }
