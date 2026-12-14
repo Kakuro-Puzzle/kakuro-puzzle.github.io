@@ -6,21 +6,37 @@ const FILES = [
   'fonts/rubik-latin-400-normal.woff2', 'fonts/rubik-latin-500-normal.woff2', 'fonts/rubik-latin-700-normal.woff2',
   'fonts/rubik-latin-ext-400-normal.woff2', 'fonts/rubik-latin-ext-500-normal.woff2', 'fonts/rubik-latin-ext-700-normal.woff2'
 ];
+
+// Sunucu bazen dosyayı boş (0 bayt) gönderebiliyor. Boş cevap hiçbir zaman önbelleğe
+// yazılmaz; böyle bir durumda önbellekteki son sağlam kopya kullanılır.
+const usable = async r => r && r.ok && (await r.clone().arrayBuffer()).byteLength > 0;
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f =>
+    fetch(f, {cache: 'no-cache'}).then(async r => { if (await usable(r)) await c.put(f, r); }).catch(() => {})
+  ))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+const fromCache = req => caches.match(req, {ignoreSearch: true})
+  .then(r => r || (req.mode === 'navigate' ? caches.match('index.html') : undefined));
+
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  // Önce ağ (güncel sürüm), ağ yoksa önbellek.
-  e.respondWith(
-    fetch(e.request).then(r => {
-      if (r.ok && new URL(e.request.url).origin === location.origin) {
-        const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
-      }
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const own = new URL(req.url).origin === location.origin;
+  // Önce ağ (güncel sürüm); ağ yoksa ya da cevap boşsa önbellek.
+  e.respondWith((async () => {
+    let r;
+    try { r = await fetch(req); } catch (err) { return (await fromCache(req)) || Response.error(); }
+    if (!own) return r;
+    if (await usable(r)) {
+      const copy = r.clone();
+      caches.open(CACHE).then(c => c.put(req, copy));
       return r;
-    }).catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('index.html')))
-  );
+    }
+    return (await fromCache(req)) || r;
+  })());
 });
