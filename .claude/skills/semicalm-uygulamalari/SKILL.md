@@ -125,6 +125,11 @@ Uygulamaya özel kontroller:
     `navigator.share` ile dosya + mesaj + bağlantı; desteklenmezse indirme + pano.
   - **Arkadaşını davet et** (`#bInvite`, ana ekran): davet mesajı + bağlantı paylaşılır.
   - **Open Graph** etiketleri ve `og.png`: bağlantı WhatsApp ve Telegram'da görselle görünür.
+  - **Harf verme ekranı tek sayfaya sığar:** Düğmenin adı "Harf ver" (kullanıcı "Söyle"
+    istemedi). Yazılar "Harfi Cem verdi." / "Harfi sen verdin.". Klavye 8 sütun, 4 satır.
+    Oyuncu listesi üstte küçük etiketler (`.chips`): harf veren sarı, yerleştiren ✓,
+    "· sıradaki". `fitGame()` sayfa ekrandan uzunsa tabloyu küçültür (harf boyutu `cqw`).
+    720 px altı ekranda boşluklar sıkılaşır. 390×844 ve 375×667'de kaydırma olmamalı.
   - Katıl satırındaki taşma düzeltildi. Test yardımcıları: `window.__kk`, `window.__share`.
 - Kakuro deposunun adı `kakuro-bulmaca-app` iken `kakuro-puzzle.github.io` yapıldı (kısa link
   için, kullanıcı değiştirdi). Eski `.../kakuro-bulmaca-app/` linki artık 404 verir; GitHub Pages
