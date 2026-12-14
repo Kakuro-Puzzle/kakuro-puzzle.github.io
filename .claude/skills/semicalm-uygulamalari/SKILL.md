@@ -20,7 +20,7 @@ depoda çalışır: private yapma önerme (siteler kapanır).
 | Kakuro bulmacası | `Kakuro-Puzzle/kakuro-puzzle.github.io` | https://kakuro-puzzle.github.io/ | `index.html` (tüm oyun), `sw.js`, `manifest.webmanifest`, `fonts/`, `icons/` |
 | Robotu Eve Götür (4–6 yaş kodlama oyunu) | `robotu-eve-app/robotu-eve-app.github.io` | https://robotu-eve-app.github.io/ | `index.html` (tüm oyun), `sw.js`, `manifest.webmanifest`, ikonlar |
 | Namaz Vakti (81 il, ilçeler, Diyanet yöntemi) | `namazvakti-app/namazvakti-app.github.io` | https://namazvakti-app.github.io/ | `index.html` (il/ilçe verisi `const D=[...]` tek satırda), `calc.js` (vakit hesabı), `notify.js` (kalıcı bildirim), `sw.js`, `day.jpg`, `night.jpg` |
-| Harf Ver (5×5 kelime oyunu, tek kişi ya da internetten çok kişi) | `harfver/harfver.github.io` | https://harfver.github.io/ | `index.html` (tüm oyun), `words.txt` (2–5 harfli Türkçe sözlük, StarlangSoftware ISC), `peerjs.min.js` (PeerJS 1.5.5, MIT), `sw.js`, `manifest.webmanifest`, ikonlar, `NOTICE.md` |
+| Harf Ver (5×5 kelime oyunu, tek kişi ya da internetten çok kişi) | `harfver/harfver.github.io` | https://harfver.github.io/ | `index.html` (tüm oyun), `words.txt` (2–5 harfli Türkçe sözlük, StarlangSoftware ISC), `peerjs.min.js` (PeerJS 1.5.5, MIT), `sw.js`, `manifest.webmanifest`, ikonlar, `og.png` (bağlantı önizlemesi, 1200×630), `NOTICE.md` |
 
 Hepsi derleme adımı olmayan, tek dosyalı, internetsiz çalışan PWA'lar. Varsayılan dal `main`.
 
@@ -103,18 +103,34 @@ Uygulamaya özel kontroller:
   "Harf Alayım" App Store'da var diye elendi). Puan: satır/sütundaki en iyi örtüşmeyen
   kelimeler, 2→2, 3→3, 4→6, 5→10. Çok kişili oyun PeerJS (bulut sunucu `0.peerjs.com`) ile,
   oda sahibi oyunu yönetir; oda kodu 4 harf, en çok 8 kişi; harf söyleme 20 sn, yerleştirme
-  30 sn. İlk yükleme boş depoya doğrudan `main`'e yapıldı.
+  30 sn. İlk yükleme boş depoya doğrudan `main`'e yapıldı. Depo ilk açıldığında Private'tı,
+  site açılmadı; kullanıcı Public yapıp Pages'i açtı.
+- Harf Ver özellikleri (hepsi birleştirildi):
+  - **Harf verme sırası:** İlk oyunda başlayan rastgele seçilir. "Tekrar oyna"da önceki
+    başlayandan sonraki (hâlâ odada olan) kişi başlar (`net.lastOrder`). Sıra `H.order` ve
+    `H.ci` ile döner; oyuncu ayrılınca kimse atlanmaz. Oyun ekranındaki liste sıra numaralı,
+    sıradakinde "sıradaki" etiketi var. İlk tur 2,5 sn gecikmeyle başlar.
+  - **Başlama sözü:** "İlk harf Cem'den!" / "İlk harf senden!". Kullanıcı "Kura" kelimesini
+    istemedi, kullanma. Ek `fromName()` ile ismin son sesine göre seçilir (Burak'tan, Oya'dan).
+  - **Açılış ekranı** (`#splash`): HARF (sarı) / VER (krem) kutuları tek tek düşer, 1,7 sn
+    sonra ya da dokununca kalkar. Manifest `background_color` yeşil.
+  - **Görünüm:** Açılış ekranının renkleri: yeşil zemin (`--g1/--g2/--g3`, #1f6f5c), krem
+    kartlar ve taşlar, sarı vurgular (#f4b942, gölge #c98f1d). Düğmeler 3B taş gibi basılır.
+    Kelime oluşturan kutular sarı. Ana ekran başlığı HARF/VER kutuları (`.brand`).
+  - **Sonucu paylaş:** Sonuç ekranında sarı paylaşım kartı (`.shareCard`), görsel önizlemesi,
+    duruma göre başlık (Skorunu göster! / Zaferini duyur! 🏆 / Rövanş iste!), SVG paylaş
+    simgeli düğme. `drawResult()` 1080×1350 canvas çizer: HARF VER, puan ya da sıra, tablo,
+    kelimeler ya da sıralama, meydan okuma yazısı ve altta yalnızca **"Sen de oyna!"**.
+    Kullanıcı görselde site adını istemedi; bağlantı paylaşım mesajında gider (`SITE`).
+    `navigator.share` ile dosya + mesaj + bağlantı; desteklenmezse indirme + pano.
+  - **Arkadaşını davet et** (`#bInvite`, ana ekran): davet mesajı + bağlantı paylaşılır.
+  - **Open Graph** etiketleri ve `og.png`: bağlantı WhatsApp ve Telegram'da görselle görünür.
+  - Katıl satırındaki taşma düzeltildi. Test yardımcıları: `window.__kk`, `window.__share`.
 - Kakuro deposunun adı `kakuro-bulmaca-app` iken `kakuro-puzzle.github.io` yapıldı (kısa link
   için, kullanıcı değiştirdi). Eski `.../kakuro-bulmaca-app/` linki artık 404 verir; GitHub Pages
   eski yolu yönlendirmez.
 - Kakuro README'deki oyun linki düzeltildi; "Yeni"/seviye değişiminde, başlanmış bulmaca için
   "Yeni bulmaca?" onay penceresi eklendi (`askNew`, `#ask`).
-- Kakuro: açılışta başlangıç ekranı (Oyuna başla / Devam et / Oyun kuralları, `#start`) ve Menü
-  düğmesi eklendi.
-- Kakuro zorluk ayarı: kolay ve orta bulmacalar `simpleSolve` (kombinasyon kesişimi + tek aday +
-  gizli tek) ile tamamen çözülebilir olmalı ve başta en az `LV[..].first` kutu hemen bulunabilmeli;
-  kolayda en uzun dizi 4, ortada 5. Zor `propagate` (güçlü aday elemesi) ile çözülür. Seviyeyi
-  ayarlamak için `LV` içindeki `max`, `first`, `bias` değerleri değiştirilir.
 - Robot: süre bölüm kazanılınca dolup ebeveyn süre ekleyince oyunun kilitli kalması
   düzeltildi (`solved` bayrağı; sonraki bölüme geçer).
 - Namaz Vakti: Kadıköy koordinatı `40.991,29.027` yapıldı; 922 ilçe ve 81 il merkezi
@@ -127,6 +143,10 @@ Uygulamaya özel kontroller:
   gerekirse Firebase gibi bir aktarıcıya geçilebilir. `harfver.github.io` ve `0.peerjs.com`
   bu ortamdan açılamaz; yerelde `peer` paketiyle `127.0.0.1:9000` üzerinde PeerServer kurup
   `?peer=127.0.0.1:9000` ile test et (`window.__kk` test yardımcıları açık).
+  Testlerde açılış ekranının kalkmasını bekle: `waitForSelector('#splash',{state:'detached'})`.
+  Yerel sunucu açmadan önce eski `http-server` süreçlerini kapat; yoksa eski klasör sunulur.
+- Telefonun paylaşım menüsü ve WhatsApp önizlemesi bu ortamda denenemez; kullanıcıya
+  telefonda denemesini söyle.
 
 - Namaz Vakti bildirimindeki site adresi ("namazvakti-…") ve zaman ("9 sa.") Chrome/Android
   tarafından eklenir; web uygulaması gizleyemez. Tek yol Play Store için TWA paketlemek
