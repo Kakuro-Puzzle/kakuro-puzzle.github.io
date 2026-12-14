@@ -1,6 +1,6 @@
 ---
 name: semicalm-uygulamalari
-description: "semicalm'in Kakuro, Robotu Eve Götür ve Namaz Vakti web uygulamalarının bakımı. Hata düzeltme, test, PR açma ve birleştirme, lisans, GitHub ayarları."
+description: "semicalm'in Kakuro, Robotu Eve Götür, Namaz Vakti ve Harf Ver web uygulamalarının bakımı. Hata düzeltme, test, PR açma ve birleştirme, lisans, GitHub ayarları."
 ---
 
 # semicalm uygulamaları
@@ -12,7 +12,7 @@ kullanıcıya kaldığını ve doğrulanamayanı açıkça söyle.
 
 ## Depolar
 
-Üçü de **public** ve **GitHub Pages** ile yayında. Ücretsiz planda Pages yalnızca public
+Dördü de **public** ve **GitHub Pages** ile yayında. Ücretsiz planda Pages yalnızca public
 depoda çalışır: private yapma önerme (siteler kapanır).
 
 | Uygulama | Depo | Canlı adres | Dosyalar |
@@ -20,6 +20,7 @@ depoda çalışır: private yapma önerme (siteler kapanır).
 | Kakuro bulmacası | `Kakuro-Puzzle/kakuro-puzzle.github.io` | https://kakuro-puzzle.github.io/ | `index.html` (tüm oyun), `sw.js`, `manifest.webmanifest`, `fonts/`, `icons/` |
 | Robotu Eve Götür (4–6 yaş kodlama oyunu) | `robotu-eve-app/robotu-eve-app.github.io` | https://robotu-eve-app.github.io/ | `index.html` (tüm oyun), `sw.js`, `manifest.webmanifest`, ikonlar |
 | Namaz Vakti (81 il, ilçeler, Diyanet yöntemi) | `namazvakti-app/namazvakti-app.github.io` | https://namazvakti-app.github.io/ | `index.html` (il/ilçe verisi `const D=[...]` tek satırda), `calc.js` (vakit hesabı), `notify.js` (kalıcı bildirim), `sw.js`, `day.jpg`, `night.jpg` |
+| Harf Ver (5×5 kelime oyunu, tek kişi ya da internetten çok kişi) | `harfver/harfver.github.io` | https://harfver.github.io/ | `index.html` (tüm oyun), `words.txt` (2–5 harfli Türkçe sözlük, StarlangSoftware ISC), `peerjs.min.js` (PeerJS 1.5.5, MIT), `sw.js`, `manifest.webmanifest`, ikonlar, `NOTICE.md` |
 
 Hepsi derleme adımı olmayan, tek dosyalı, internetsiz çalışan PWA'lar. Varsayılan dal `main`.
 
@@ -27,8 +28,9 @@ Ortak özellikler:
 - Service worker'lar kendi dosyaları için **önce ağ, sonra önbellek** kullanır; kod
   değişikliği için önbellek sürümünü (`CACHE`) artırmak gerekmez. Kullanıcılar uygulamayı
   internete bağlıyken bir kez açınca güncellenir.
-- Lisans: üçünde de MIT, `Copyright (c) 2026 semicalm`.
+- Lisans: dördünde de MIT, `Copyright (c) 2026 semicalm`.
 - Kayıtlar `localStorage`'da: Kakuro `kakuro-save`, `kakuro-best`; Robot `robot-eve-v1`;
+  Harf Ver `kk-solo`, `kk-best`, `kk-name`;
   Namaz Vakti `nv2` (seçilen il/ilçe **sıra numarasıyla**: `{pi,di,view}`), `nv-notify`.
   Namaz Vakti'de koordinat düzeltmesi göç gerektirmez; bildirim uygulama açılınca yenilenir.
 
@@ -97,6 +99,14 @@ Uygulamaya özel kontroller:
 
 ## Geçmişte yapılanlar (tekrar önerme)
 
+- Harf Ver sıfırdan yazıldı (çalışma adı "Kelime Karesi"; ad kullanıcıyla birlikte seçildi,
+  "Harf Alayım" App Store'da var diye elendi). Puan: satır/sütundaki en iyi örtüşmeyen
+  kelimeler, 2→2, 3→3, 4→6, 5→10. Çok kişili oyun PeerJS (bulut sunucu `0.peerjs.com`) ile,
+  oda sahibi oyunu yönetir; oda kodu 4 harf, en çok 8 kişi; harf söyleme 20 sn, yerleştirme
+  30 sn. İlk yükleme boş depoya doğrudan `main`'e yapıldı.
+- Kakuro deposunun adı `kakuro-bulmaca-app` iken `kakuro-puzzle.github.io` yapıldı (kısa link
+  için, kullanıcı değiştirdi). Eski `.../kakuro-bulmaca-app/` linki artık 404 verir; GitHub Pages
+  eski yolu yönlendirmez.
 - Kakuro README'deki oyun linki düzeltildi; "Yeni"/seviye değişiminde, başlanmış bulmaca için
   "Yeni bulmaca?" onay penceresi eklendi (`askNew`, `#ask`).
 - Kakuro: açılışta başlangıç ekranı (Oyuna başla / Devam et / Oyun kuralları, `#start`) ve Menü
@@ -112,6 +122,11 @@ Uygulamaya özel kontroller:
 - Üç depoya MIT lisansı eklendi. Boş `robotu-eve-app` deposu kullanıcı tarafından silindi.
 
 ## Bilinen sınırlar
+
+- Harf Ver çok kişili oyunu bazı mobil ağlarda (TURN sunucusu olmadığı için) bağlanamayabilir;
+  gerekirse Firebase gibi bir aktarıcıya geçilebilir. `harfver.github.io` ve `0.peerjs.com`
+  bu ortamdan açılamaz; yerelde `peer` paketiyle `127.0.0.1:9000` üzerinde PeerServer kurup
+  `?peer=127.0.0.1:9000` ile test et (`window.__kk` test yardımcıları açık).
 
 - Namaz Vakti bildirimindeki site adresi ("namazvakti-…") ve zaman ("9 sa.") Chrome/Android
   tarafından eklenir; web uygulaması gizleyemez. Tek yol Play Store için TWA paketlemek
