@@ -130,6 +130,11 @@ Uygulamaya özel kontroller:
     Oyuncu listesi üstte küçük etiketler (`.chips`): harf veren sarı, yerleştiren ✓,
     "· sıradaki". `fitGame()` sayfa ekrandan uzunsa tabloyu küçültür (harf boyutu `cqw`).
     720 px altı ekranda boşluklar sıkılaşır. 390×844 ve 375×667'de kaydırma olmamalı.
+  - **Yarım oyunu bitirmeden yeni oyun:** Kayıtlı tek kişilik oyun (`kk-solo`, `soloSaved()`)
+    varsa ana düğme yalnızca **"Devam et"** yazar (kullanıcı harf sayısını istemedi) ve
+    altında "Yeni tek kişilik oyun" (`#bSoloNew`) çıkar. Oyun ekranında tek kişide "Yeni"
+    (`#bNew`) var; tablo doluysa onay ister. Onaylar `ask(başlık,metin,düğme)` ile uygulamaya
+    uygun pencerede (`#dlg`) sorulur; tarayıcının `confirm()`'ünü kullanma.
   - Katıl satırındaki taşma düzeltildi. Test yardımcıları: `window.__kk`, `window.__share`.
 - Kakuro deposunun adı `kakuro-bulmaca-app` iken `kakuro-puzzle.github.io` yapıldı (kısa link
   için, kullanıcı değiştirdi). Eski `.../kakuro-bulmaca-app/` linki artık 404 verir; GitHub Pages
