@@ -135,6 +135,29 @@ Uygulamaya özel kontroller:
     altında "Yeni tek kişilik oyun" (`#bSoloNew`) çıkar. Oyun ekranında tek kişide "Yeni"
     (`#bNew`) var; tablo doluysa onay ister. Onaylar `ask(başlık,metin,düğme)` ile uygulamaya
     uygun pencerede (`#dlg`) sorulur; tarayıcının `confirm()`'ünü kullanma.
+  - **TDK kelimeleri:** `words.txt` KeNet'ten (npm `nlptoolkit-wordnet`, ISC; TDK Güncel
+    Türkçe Sözlük'ten türetilmiş) 2–5 harfli 8162 kelime. Özel adlar, kısaltmalar, harf
+    adları, kaba kelimeler çıkarıldı; "gel" gibi çekimsiz fiil kökleri yok. Kaynak NOTICE.md'de.
+    TDK'nın kendi listesi bu oturumdan indirilemedi (add_repo reddedildi, tekrar deneme).
+  - **Puan:** Her satır ve sütunda yalnızca **en uzun** kelime sayılır (`bestLine`;
+    eşitlikte soldaki/üstteki). 2→2, 3→3, 4→6, 5→10.
+  - **Kolay/Klasik** (yalnızca tek kişi, ana ekranda `#lvSeg`, varsayılan Kolay, `kk-level`):
+    Kolay'da her turda 3 harf (`makeOffer`, en az bir ünlü ve ünsüz, Ğ/J/F yok) çıkar,
+    oyuncu birini seçer (`#offerBox`). Klasik'te tek harf. Rekorlar ayrı: `kk-rekor-kolay`,
+    `kk-rekor-klasik`. Kayıtlı oyun varken zorluk seçimi gizlenir.
+  - **Yeni oda hatası düzeltildi:** `net.leave()` önceki oyunun `H` ve `lastOrder`'ını siler;
+    yoksa yeni oda "Oyun başladı" diye herkesi reddediyordu. Kapatılan peer yeniden bağlanmaz.
+  - **Kopan oyuncu / geri dönüş:** Oyuncu kimliği PeerJS id'si değil, `kk-room`
+    ({code,pid,t}, 3 saat) içindeki `pid`. Oda sahibi 2,5 sn'de bir `ping` atar; 9 sn `pong`
+    gelmeyen ya da bağlantısı kapanan `lost()` ile `off` olur ("bağlantı yok" etiketi):
+    sırası gelince harfi oyun seçer (`auto`), harfleri oda sahibinin kopyasında (`H.g`) ilk
+    boş kutuya konur, sonuçlarda bu tabloyla yer alır. Geri dönen (`hello` aynı pid)
+    `resume` mesajıyla tablosuna ve tura döner. Ana ekranda "Oyuna dön (KOD)" (`#bRejoin`).
+    Misafir 10 sn ses alamazsa ya da ekran açılınca bağlantı yoksa kendiliğinden yeniden
+    bağlanır (4 deneme). Bilerek çıkış `net.quit()`: misafir `bye` (listeden çıkar), oda
+    sahibi `closed` ("Oda kapandı."). "Tekrar oyna"da `off` olanlar listeden çıkar. Sonuç
+    ekranında misafire `#waitAgain` açıklaması. Oda sahibi çıkarsa oda kapanır (sınır).
+    Test: `t-rejoin.js` (sayfa kapama, yenileme, sessiz kopma).
   - Katıl satırındaki taşma düzeltildi. Test yardımcıları: `window.__kk`, `window.__share`.
 - Kakuro deposunun adı `kakuro-bulmaca-app` iken `kakuro-puzzle.github.io` yapıldı (kısa link
   için, kullanıcı değiştirdi). Eski `.../kakuro-bulmaca-app/` linki artık 404 verir; GitHub Pages
