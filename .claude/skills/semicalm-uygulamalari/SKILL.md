@@ -102,7 +102,7 @@ Uygulamaya özel kontroller:
 - Harf Ver sıfırdan yazıldı (çalışma adı "Kelime Karesi"; ad kullanıcıyla birlikte seçildi,
   "Harf Alayım" App Store'da var diye elendi). Puan: satır/sütundaki en iyi örtüşmeyen
   kelimeler, 2→2, 3→3, 4→6, 5→10. Çok kişili oyun PeerJS (bulut sunucu `0.peerjs.com`) ile,
-  oda sahibi oyunu yönetir; oda kodu 4 harf, en çok 8 kişi; harf söyleme 20 sn, yerleştirme
+  oda sahibi oyunu yönetir; oda kodu 4 rakam, en çok 8 kişi; harf söyleme 20 sn, yerleştirme
   30 sn. İlk yükleme boş depoya doğrudan `main`'e yapıldı. Depo ilk açıldığında Private'tı,
   site açılmadı; kullanıcı Public yapıp Pages'i açtı.
 - Harf Ver özellikleri (hepsi birleştirildi):
@@ -177,6 +177,9 @@ Uygulamaya özel kontroller:
     kayıtlı; hesap id'si `GET /client/v4/accounts`). Yerel test: `npx wrangler dev --port 8787`
     ve oyunu `?skor=http://127.0.0.1:8787` ile aç; `--var TEST_SHIFT_MS:-86400000` dünü taklit
     eder. Canlı sıralamaya test puanı gönderme.
+  - **Oda kodu 4 rakam** (`CODE_CH='0123456789'`, ör. 0510; kullanıcı istedi, harfe geri
+    dönme). `#joinCode` rakam klavyesi açar (`inputmode="numeric"`), harfleri siler; davet
+    linkindeki `?oda=` rakama süzülür. Uyarı: "Oda kodu 4 rakam olmalı."
   - Katıl satırındaki taşma düzeltildi. Test yardımcıları: `window.__kk`, `window.__share`.
 - Kakuro deposunun adı `kakuro-bulmaca-app` iken `kakuro-puzzle.github.io` yapıldı (kısa link
   için, kullanıcı değiştirdi). Eski `.../kakuro-bulmaca-app/` linki artık 404 verir; GitHub Pages
