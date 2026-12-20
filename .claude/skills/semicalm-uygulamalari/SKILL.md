@@ -162,13 +162,14 @@ Uygulamaya özel kontroller:
     hâlâ `kolay`, `LV_NAME`). Seçim her zaman görünür; yarım oyun kendi türüyle devam eder,
     seçim yeni oyunda geçerli (farklıysa `#lvInfo` açıklar).
   - **Günün oyunu ve günlük sıralama:** Ana ekranda `#dailyCard` (Oyna/Devam et, Sıralama),
-    logonun altında `#champ` "⭐ Dünün birincisi: Ad · puan". O gün herkes aynı 3'lü
-    seçeneklerle (Seçmeli usulü) oynar: `dailyOffers(trDay())` (FNV + mulberry32, Türkiye
-    saati UTC+3). Günde bir hak; yarım oyun `kk-daily`, bitmiş `kk-daily-done`, gönderilemeyen
+    logonun altında `#champ` "⭐ Dünün birincisi: Ad · puan". Kullanıcının isteğiyle **Klasik
+    usulünde**: o gün herkese aynı 25 harf aynı sırayla gelir: `dailyBag(trDay())` =
+    `makeBag(mulberry32(fnv('harfver-klasik:'+gün)))` (Türkiye saati UTC+3). Seçmeli'ye geri
+    çevirme. Sunucu ve oyun aynı anda güncellenmeli (yoksa arada gönderilen puanlar reddedilir). Günde bir hak; yarım oyun `kk-daily`, bitmiş `kk-daily-done`, gönderilemeyen
     `kk-daily-pend` (sonra yeniden denenir), kimlik `kk-pid`. Sıralama ekranı `#board` (ilk 10).
     **Sunucu** `skor/` klasöründe: Cloudflare Worker + SQLite Durable Object, adres
     `https://skor.harfver.workers.dev` (`/board?pid=`, `POST /score {day,pid,name,moves}`).
-    Sunucu hamleleri günün seçenekleriyle doğrular, puanı kendisi hesaplar, kişi başı ilk
+    Sunucu hamleleri günün harfleriyle doğrular, puanı kendisi hesaplar, kişi başı ilk
     oyunu sayar, kaba adları "Oyuncu" yapar, IP başına günde 30 deneme. `skor/daily.js` ile
     index.html'deki harf üretimi birebir aynı olmalı: `node skor/test-daily.mjs`.
     Yayınlama: `cd skor && npm install && CLOUDFLARE_API_TOKEN=proxy-injected
