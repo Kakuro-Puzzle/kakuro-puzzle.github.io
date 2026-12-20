@@ -141,7 +141,7 @@ Uygulamaya özel kontroller:
     TDK'nın kendi listesi bu oturumdan indirilemedi (add_repo reddedildi, tekrar deneme).
   - **Puan:** Her satır ve sütunda yalnızca **en uzun** kelime sayılır (`bestLine`;
     eşitlikte soldaki/üstteki). 2→2, 3→3, 4→6, 5→10.
-  - **Kolay/Klasik** (yalnızca tek kişi, ana ekranda `#lvSeg`, varsayılan Kolay, `kk-level`):
+  - **Seçmeli/Klasik** (yalnızca tek kişi, ana ekranda `#lvSeg`, varsayılan Kolay, `kk-level`):
     Kolay'da her turda 3 harf (`makeOffer`, en az bir ünlü ve ünsüz, Ğ/J/F yok) çıkar,
     oyuncu birini seçer (`#offerBox`). Klasik'te tek harf. Rekorlar ayrı: `kk-rekor-kolay`,
     `kk-rekor-klasik`. Kayıtlı oyun varken zorluk seçimi gizlenir.
@@ -158,6 +158,24 @@ Uygulamaya özel kontroller:
     sahibi `closed` ("Oda kapandı."). "Tekrar oyna"da `off` olanlar listeden çıkar. Sonuç
     ekranında misafire `#waitAgain` açıklaması. Oda sahibi çıkarsa oda kapanır (sınır).
     Test: `t-rejoin.js` (sayfa kapama, yenileme, sessiz kopma).
+  - **Seçmeli/Klasik:** Kullanıcı "Kolay" yerine kısa bir ad istedi: **Seçmeli** (iç anahtar
+    hâlâ `kolay`, `LV_NAME`). Seçim her zaman görünür; yarım oyun kendi türüyle devam eder,
+    seçim yeni oyunda geçerli (farklıysa `#lvInfo` açıklar).
+  - **Günün oyunu ve günlük sıralama:** Ana ekranda `#dailyCard` (Oyna/Devam et, Sıralama),
+    logonun altında `#champ` "⭐ Dünün birincisi: Ad · puan". O gün herkes aynı 3'lü
+    seçeneklerle (Seçmeli usulü) oynar: `dailyOffers(trDay())` (FNV + mulberry32, Türkiye
+    saati UTC+3). Günde bir hak; yarım oyun `kk-daily`, bitmiş `kk-daily-done`, gönderilemeyen
+    `kk-daily-pend` (sonra yeniden denenir), kimlik `kk-pid`. Sıralama ekranı `#board` (ilk 10).
+    **Sunucu** `skor/` klasöründe: Cloudflare Worker + SQLite Durable Object, adres
+    `https://skor.harfver.workers.dev` (`/board?pid=`, `POST /score {day,pid,name,moves}`).
+    Sunucu hamleleri günün seçenekleriyle doğrular, puanı kendisi hesaplar, kişi başı ilk
+    oyunu sayar, kaba adları "Oyuncu" yapar, IP başına günde 30 deneme. `skor/daily.js` ile
+    index.html'deki harf üretimi birebir aynı olmalı: `node skor/test-daily.mjs`.
+    Yayınlama: `cd skor && npm install && CLOUDFLARE_API_TOKEN=proxy-injected
+    CLOUDFLARE_ACCOUNT_ID=<hesap> npx wrangler deploy` (anahtar ortamda api.cloudflare.com için
+    kayıtlı; hesap id'si `GET /client/v4/accounts`). Yerel test: `npx wrangler dev --port 8787`
+    ve oyunu `?skor=http://127.0.0.1:8787` ile aç; `--var TEST_SHIFT_MS:-86400000` dünü taklit
+    eder. Canlı sıralamaya test puanı gönderme.
   - Katıl satırındaki taşma düzeltildi. Test yardımcıları: `window.__kk`, `window.__share`.
 - Kakuro deposunun adı `kakuro-bulmaca-app` iken `kakuro-puzzle.github.io` yapıldı (kısa link
   için, kullanıcı değiştirdi). Eski `.../kakuro-bulmaca-app/` linki artık 404 verir; GitHub Pages
