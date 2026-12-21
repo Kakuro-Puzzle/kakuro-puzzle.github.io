@@ -103,7 +103,8 @@ Uygulamaya özel kontroller:
   bir adımın hareketini (`segs`) değiştirirsen bu testi çalıştır; adım yazısındaki ölçüleri
   ("20–30 cm geç", "ikinci çizgi hizası") yeni konumla karşılaştır. Tek sayfaya sığma testi:
   320×568, 360×640, 375×667, 390×844, 412×915 boyutlarında her adımda
-  `document.documentElement.scrollHeight<=innerHeight` ve `#info` kaydırmasız olmalı.
+  `document.documentElement.scrollHeight<=innerHeight` ve `#info` kaydırmasız olmalı;
+  ana ekran da aynı boyutlarda kaydırmasız olmalı.
   `kolay-park.github.io` bu ortamdan açılır (izinli adreslere eklendi).
 
 ## Geçmişte yapılanlar (tekrar önerme)
@@ -205,8 +206,11 @@ Uygulamaya özel kontroller:
     yoktu, hesap gösterdi). Açılı (45°): 4 adım.
   - **Tek sayfaya sığdırıldı:** direksiyon, vites ve adım noktaları animasyonun üstünde;
     yazılar `clamp(...vh...)` ile boyutlanır, `fit()` sığmazsa yazıyı en çok %18 küçültür;
-    sık hatalar dokununca açılan liste (aynı anda tek açık). Ana ekran küçük telefonlarda
-    hâlâ biraz kayar (kullanıcı istemedi).
+    sık hatalar dokununca açılan liste (aynı anda tek açık).
+  - **Ana ekran da tek sayfaya sığdırıldı:** park türleri 2×2 kart (`.cards` grid, çizim
+    `preserveAspectRatio="xMidYMid slice"`), "Başlamadan önce" ipuçları `💡 İpuçları`
+    düğmesiyle açılan `<dialog id="tips">` içinde, güvenlik notu tek satır. 320×568 ile
+    768×1024 arasında açık/koyu temada kaydırma yok.
   - Ekranda güvenlik notu var: "Araç kullanırken telefona bakma." Kaldırma.
 - Kakuro deposunun adı `kakuro-bulmaca-app` iken `kakuro-puzzle.github.io` yapıldı (kısa link
   için, kullanıcı değiştirdi). Eski `.../kakuro-bulmaca-app/` linki artık 404 verir; GitHub Pages
