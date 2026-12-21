@@ -1,6 +1,6 @@
 ---
 name: semicalm-uygulamalari
-description: "semicalm'in Kakuro, Robotu Eve Götür, Namaz Vakti ve Harf Ver web uygulamalarının bakımı. Hata düzeltme, test, PR açma ve birleştirme, lisans, GitHub ayarları."
+description: "semicalm'in Kakuro, Robotu Eve Götür, Namaz Vakti, Harf Ver ve Kolay Park web uygulamalarının bakımı. Hata düzeltme, test, PR açma ve birleştirme, lisans, GitHub ayarları."
 ---
 
 # semicalm uygulamaları
@@ -12,7 +12,7 @@ kullanıcıya kaldığını ve doğrulanamayanı açıkça söyle.
 
 ## Depolar
 
-Dördü de **public** ve **GitHub Pages** ile yayında. Ücretsiz planda Pages yalnızca public
+Beşi de **public** ve **GitHub Pages** ile yayında. Ücretsiz planda Pages yalnızca public
 depoda çalışır: private yapma önerme (siteler kapanır).
 
 | Uygulama | Depo | Canlı adres | Dosyalar |
@@ -20,6 +20,7 @@ depoda çalışır: private yapma önerme (siteler kapanır).
 | Kakuro bulmacası | `Kakuro-Puzzle/kakuro-puzzle.github.io` | https://kakuro-puzzle.github.io/ | `index.html` (tüm oyun), `sw.js`, `manifest.webmanifest`, `fonts/`, `icons/` |
 | Robotu Eve Götür (4–6 yaş kodlama oyunu) | `robotu-eve-app/robotu-eve-app.github.io` | https://robotu-eve-app.github.io/ | `index.html` (tüm oyun), `sw.js`, `manifest.webmanifest`, ikonlar |
 | Namaz Vakti (81 il, ilçeler, Diyanet yöntemi) | `namazvakti-app/namazvakti-app.github.io` | https://namazvakti-app.github.io/ | `index.html` (il/ilçe verisi `const D=[...]` tek satırda), `calc.js` (vakit hesabı), `notify.js` (kalıcı bildirim), `sw.js`, `day.jpg`, `night.jpg` |
+| Kolay Park (acemi sürücüler için animasyonlu park rehberi) | `Kolay-Park/kolay-park.github.io` | https://kolay-park.github.io/ | `index.html` (ekranlar, çizim, animasyon), `data.js` (araç ölçüleri, hareket hesabı, 4 park türünün adımları), `test/carpisma.js`, `sw.js`, `manifest.webmanifest`, ikonlar, `og.png` |
 | Harf Ver (5×5 kelime oyunu, tek kişi ya da internetten çok kişi) | `harfver/harfver.github.io` | https://harfver.github.io/ | `index.html` (tüm oyun), `words.txt` (2–5 harfli Türkçe sözlük, StarlangSoftware ISC), `peerjs.min.js` (PeerJS 1.5.5, MIT), `sw.js`, `manifest.webmanifest`, ikonlar, `og.png` (bağlantı önizlemesi, 1200×630), `NOTICE.md` |
 
 Hepsi derleme adımı olmayan, tek dosyalı, internetsiz çalışan PWA'lar. Varsayılan dal `main`.
@@ -28,9 +29,9 @@ Ortak özellikler:
 - Service worker'lar kendi dosyaları için **önce ağ, sonra önbellek** kullanır; kod
   değişikliği için önbellek sürümünü (`CACHE`) artırmak gerekmez. Kullanıcılar uygulamayı
   internete bağlıyken bir kez açınca güncellenir.
-- Lisans: dördünde de MIT, `Copyright (c) 2026 semicalm`.
+- Lisans: hepsinde MIT, `Copyright (c) 2026 semicalm`.
 - Kayıtlar `localStorage`'da: Kakuro `kakuro-save`, `kakuro-best`; Robot `robot-eve-v1`;
-  Harf Ver `kk-solo`, `kk-best`, `kk-name`;
+  Harf Ver `kk-solo`, `kk-best`, `kk-name`; Kolay Park `kp-ses` (sesli anlatım açık mı);
   Namaz Vakti `nv2` (seçilen il/ilçe **sıra numarasıyla**: `{pi,di,view}`), `nv-notify`.
   Namaz Vakti'de koordinat düzeltmesi göç gerektirmez; bildirim uygulama açılınca yenilenir.
 
@@ -96,6 +97,14 @@ Uygulamaya özel kontroller:
   tuzağına dikkat (Kadıköy hatası buydu: Silivri'deki Kadıköy köyü). Şüpheli çıkanları tek tek
   değerlendir; sınır/yazım farkı (19 Mayıs/Ondokuzmayıs, Bahşili/Bahşılı) hata değildir.
   Düzeltmeden sonra komşu ilçeyle vakitleri karşılaştır.
+
+- **Kolay Park:** `node test/carpisma.js` her park türünde aracın yol boyunca diğer araçlara,
+  kaldırıma ya da duvara değmediğini denetler (en yakın mesafeyi cm olarak yazar). `data.js`'te
+  bir adımın hareketini (`segs`) değiştirirsen bu testi çalıştır; adım yazısındaki ölçüleri
+  ("20–30 cm geç", "ikinci çizgi hizası") yeni konumla karşılaştır. Tek sayfaya sığma testi:
+  320×568, 360×640, 375×667, 390×844, 412×915 boyutlarında her adımda
+  `document.documentElement.scrollHeight<=innerHeight` ve `#info` kaydırmasız olmalı.
+  `kolay-park.github.io` bu ortamdan açılır (izinli adreslere eklendi).
 
 ## Geçmişte yapılanlar (tekrar önerme)
 
@@ -181,6 +190,24 @@ Uygulamaya özel kontroller:
     dönme). `#joinCode` rakam klavyesi açar (`inputmode="numeric"`), harfleri siler; davet
     linkindeki `?oda=` rakama süzülür. Uyarı: "Oda kodu 4 rakam olmalı."
   - Katıl satırındaki taşma düzeltildi. Test yardımcıları: `window.__kk`, `window.__share`.
+- **Kolay Park** sıfırdan yazıldı (kullanıcı seçti: ad "Kolay Park", 4 park türü, adım adım
+  izleme, ayna ipuçları, sık hatalar, sesli anlatım, direksiyon göstergesi, yalnızca
+  **otomatik vites**, açık/koyu tema telefona göre). Kullanıcı `kolay-park` organizasyonu ve
+  `kolay-park.github.io` deposunu açtı (GitHub'da sahip adı `Kolay-Park` görünür; Claude GitHub
+  uygulaması organizasyona kurulunca `add_repo` çalıştı). İlk yükleme boş depoya doğrudan
+  `main`'e yapıldı.
+  - Hareket: arka aks ortası konum, bisiklet modeli, `R=4.6` m (arka aks dönüş yarıçapı),
+    araç 4,4×1,8 m, dingil 2,65 m. Adım = `segs` listesi (`s` direksiyon −1..1, `d` metre,
+    + ileri). Animasyon önce direksiyonu çevirir, sonra hareket eder; geri giderken geri
+    lambası yanar, ilk adımda sağ sinyal yanıp söner.
+  - Paralel: 7 adım, yan aralık 80 cm, ~40° açı, yer 7,4 m. Geri dik: 5 adım. İleri dik:
+    6 adım; dar koridorda tek seferde girilemediği için **geri düzeltme adımı** var (planda
+    yoktu, hesap gösterdi). Açılı (45°): 4 adım.
+  - **Tek sayfaya sığdırıldı:** direksiyon, vites ve adım noktaları animasyonun üstünde;
+    yazılar `clamp(...vh...)` ile boyutlanır, `fit()` sığmazsa yazıyı en çok %18 küçültür;
+    sık hatalar dokununca açılan liste (aynı anda tek açık). Ana ekran küçük telefonlarda
+    hâlâ biraz kayar (kullanıcı istemedi).
+  - Ekranda güvenlik notu var: "Araç kullanırken telefona bakma." Kaldırma.
 - Kakuro deposunun adı `kakuro-bulmaca-app` iken `kakuro-puzzle.github.io` yapıldı (kısa link
   için, kullanıcı değiştirdi). Eski `.../kakuro-bulmaca-app/` linki artık 404 verir; GitHub Pages
   eski yolu yönlendirmez.
