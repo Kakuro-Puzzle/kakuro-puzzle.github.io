@@ -146,7 +146,7 @@ Uygulamaya özel kontroller:
     (`#bNew`) var; tablo doluysa onay ister. Onaylar `ask(başlık,metin,düğme)` ile uygulamaya
     uygun pencerede (`#dlg`) sorulur; tarayıcının `confirm()`'ünü kullanma.
   - **TDK kelimeleri:** `words.txt` KeNet'ten (npm `nlptoolkit-wordnet`, ISC; TDK Güncel
-    Türkçe Sözlük'ten türetilmiş) 2–5 harfli 8162 kelime. Özel adlar, kısaltmalar, harf
+    Türkçe Sözlük'ten türetilmiş) 2–5 harfli 8162 kelime (sonra 8121). Özel adlar, kısaltmalar, harf
     adları, kaba kelimeler çıkarıldı; "gel" gibi çekimsiz fiil kökleri yok. Kaynak NOTICE.md'de.
     TDK'nın kendi listesi bu oturumdan indirilemedi (add_repo reddedildi, tekrar deneme).
   - **Puan:** Her satır ve sütunda yalnızca **en uzun** kelime sayılır (`bestLine`;
@@ -191,6 +191,27 @@ Uygulamaya özel kontroller:
     dönme). `#joinCode` rakam klavyesi açar (`inputmode="numeric"`), harfleri siler; davet
     linkindeki `?oda=` rakama süzülür. Uyarı: "Oda kodu 4 rakam olmalı."
   - Katıl satırındaki taşma düzeltildi. Test yardımcıları: `window.__kk`, `window.__share`.
+  - **Klasik harfleri biraz kolaylaştı** (kullanıcı "çok değil ama biraz" istedi): `makeBag(rnd,W=FREQ2)`;
+    `FREQ2` = `FREQ`'in 1,5. kuvveti, **elle yuvarlanmış sabit tablo** (`**` motorlar arasında farklı
+    yuvarlayabilir, sunucuyla harfler ayrışır; hesaplatma). Nadir ünsüz oyun başına ~3 → ~1,6.
+    Günün oyunu `day>=FREQ2_FROM` ('2026-12-23') ise `FREQ2`, öncesi eski `FREQ` (gün ortasında
+    harf değişmesin diye tarih kapısı). `index.html` ve `skor/daily.js` aynı; `test-daily.mjs`
+    ileri 30 günü de karşılaştırır. Ölçüm: açgözlü bot ortalaması 32 → 35.
+  - **Yerleştirme önizlemesi:** Harf kutuya konunca (`G.tmp`) `scoreGrid` ile oluşacak kelime(ler)
+    `.nw` (yeşil, yanıp söner) olur; üstte `#prevTxt` "✓ KALE · +3 puan" (`#callSub` gizlenir).
+    Kullanıcı istedi: **puan Yerleştir düğmesinde yazmaz**, kelime yoksa yazı çıkmaz.
+    `scoreGrid` artık `items:[{w,cells}]` da döndürür. `.call .t small[hidden]{display:none}` gerekli.
+  - **Oda sonu tabloları:** Herkes yalnızca kendi tablosunu görür. Sonuçta `#shareMine` sorusu
+    "Diğer oyuncular tablonu görsün mü?" (`#shareSeg` Evet, görsün / Hayır; varsayılan gizli).
+    Kullanıcı **kişi kişi izin sormayı istemedi**, tek soru. Oda sahibi `maskFor` ile misafirlere
+    yalnızca kendi tablosunu, diğerlerinin ad+puanını gönderir; `share` → `setShare` → herkese
+    `board`/`unboard`. Açık tablolar sıralamada "tablosu açık", dokununca `showGrid` (`ofName`:
+    Cem'in, Oya'nın). Misafir, oda sahibi "Tekrar oyna"ya basınca **lobiye geçmez**, yeni oyun
+    başlayana kadar sonuçta kalır (`G.phase='next'`, `WAIT_NEXT`); `start` gelince oyun açılır.
+    Oda sahibi `lastResults`/`shared`'ı `start`'a kadar tutar. Test: `t-end3.js`.
+  - **2 harfli kelimeler:** Kullanıcı anlamsızları istemedi; 96 → 55 (ünlem, nota, soru eki, az
+    bilinenler çıktı: ab ah mi mı re fa yo od ut uz…). Geri ekleme. Sözlük 8121 kelime.
+    `words.txt` sunucuda da var: değişince `wrangler deploy` gerekir.
 - **Kolay Park** sıfırdan yazıldı (kullanıcı seçti: ad "Kolay Park", 4 park türü, adım adım
   izleme, ayna ipuçları, sık hatalar, sesli anlatım, direksiyon göstergesi, yalnızca
   **otomatik vites**, açık/koyu tema telefona göre). Kullanıcı `kolay-park` organizasyonu ve
