@@ -197,6 +197,11 @@ Uygulamaya özel kontroller:
     Günün oyunu `day>=FREQ2_FROM` ('2026-12-23') ise `FREQ2`, öncesi eski `FREQ` (gün ortasında
     harf değişmesin diye tarih kapısı). `index.html` ve `skor/daily.js` aynı; `test-daily.mjs`
     ileri 30 günü de karşılaştırır. Ölçüm: açgözlü bot ortalaması 32 → 35.
+  - **Günün oyunu 3. sürüm** (`FREQ3_FROM`='2026-12-26'): `makeBag3` her gün tam **12 ünlü + 13 ünsüz**
+    (kullanıcı 100 puanlık tablodaki oranı istedi: BASİT/AVARE/SALAM/İRADE/TEMEL) ve tekrar sınırı
+    `CAP3` (A 4; E İ 3; N R L K D 3; M Y T S B 2; diğerleri 1; ağırlık FREQ2). Harfler her gün farklı,
+    aynı gün herkese aynı. `dailyBag`: ≥FREQ3_FROM → makeBag3, değilse eski. `test-daily.mjs` 12/13 ve
+    sınırı da denetler. Tek kişilik Klasik eskisi gibi (`makeBag`, FREQ2). Ölçüm: bot puanı 34,3 → 35,2.
   - **Yerleştirme önizlemesi:** Harf kutuya konunca (`G.tmp`) `scoreGrid` ile oluşacak kelime(ler)
     `.nw` (yeşil, yanıp söner) olur; üstte `#prevTxt` "✓ KALE · +3 puan" (`#callSub` gizlenir).
     Kullanıcı istedi: **puan Yerleştir düğmesinde yazmaz**, kelime yoksa yazı çıkmaz.
