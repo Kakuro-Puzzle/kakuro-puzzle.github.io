@@ -201,7 +201,8 @@ Uygulamaya özel kontroller:
     (kullanıcı 100 puanlık tablodaki oranı istedi: BASİT/AVARE/SALAM/İRADE/TEMEL) ve tekrar sınırı
     `CAP3` (A 4; E İ 3; N R L K D 3; M Y T S B 2; diğerleri 1; ağırlık FREQ2). Harfler her gün farklı,
     aynı gün herkese aynı. `dailyBag`: ≥FREQ3_FROM → makeBag3, değilse eski. `test-daily.mjs` 12/13 ve
-    sınırı da denetler. Tek kişilik Klasik eskisi gibi (`makeBag`, FREQ2). Ölçüm: bot puanı 34,3 → 35,2.
+    sınırı da denetler. Kullanıcı istedi: **tek kişilik Klasik de `makeBag3(Math.random)`** (her oyunda
+    farklı harf, aynı kural; sunucu ilgilenmez). `makeBag`/FREQ2 yalnızca 26 Aralık öncesi günler için kaldı. Ölçüm: bot puanı 34,3 → 35,2.
   - **Yerleştirme önizlemesi:** Harf kutuya konunca (`G.tmp`) `scoreGrid` ile oluşacak kelime(ler)
     `.nw` (yeşil, yanıp söner) olur; üstte `#prevTxt` "✓ KALE · +3 puan" (`#callSub` gizlenir).
     Kullanıcı istedi: **puan Yerleştir düğmesinde yazmaz**, kelime yoksa yazı çıkmaz.
