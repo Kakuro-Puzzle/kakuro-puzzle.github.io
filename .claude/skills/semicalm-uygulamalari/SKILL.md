@@ -203,6 +203,12 @@ Uygulamaya özel kontroller:
     aynı gün herkese aynı. `dailyBag`: ≥FREQ3_FROM → makeBag3, değilse eski. `test-daily.mjs` 12/13 ve
     sınırı da denetler. Kullanıcı istedi: **tek kişilik Klasik de `makeBag3(Math.random)`** (her oyunda
     farklı harf, aynı kural; sunucu ilgilenmez). `makeBag`/FREQ2 yalnızca 26 Aralık öncesi günler için kaldı. Ölçüm: bot puanı 34,3 → 35,2.
+  - **Eşit puanda hızlı olan öne** (kullanıcı istedi): günün oyununda `G.ms` = yalnızca oyun ekranı açık
+    ve sayfa görünürken geçen süre (1 sn'lik sayaç, `G.tk`; gizlenince kaydeder). `/score` gövdesinde `ms`.
+    Sunucu `ms` sütunu (yoksa `ALTER TABLE` ile eklenir; 10 sn–24 saat dışı NULL). Sıra:
+    `score DESC, ms IS NULL, ms, ts`; `me.rank` ve dünün birincisi de aynı. Listede süre (`fmtMs`, `.tm`)
+    **yalnızca ilk 10'da aynı puanlı başka oyuncu varsa** görünür (kullanıcı istedi). Yerel test:
+    `skor`'da `npx wrangler dev --port 8787`, uygulama `localhost:8150/?skor=http://127.0.0.1:8787`.
   - **Yerleştirme önizlemesi:** Harf kutuya konunca (`G.tmp`) `scoreGrid` ile oluşacak kelime(ler)
     `.nw` (yeşil, yanıp söner) olur; üstte `#prevTxt` "✓ KALE · +3 puan" (`#callSub` gizlenir).
     Kullanıcı istedi: **puan Yerleştir düğmesinde yazmaz**, kelime yoksa yazı çıkmaz.
