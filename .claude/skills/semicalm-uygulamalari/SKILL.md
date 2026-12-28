@@ -209,6 +209,19 @@ Uygulamaya özel kontroller:
     `score DESC, ms IS NULL, ms, ts`; `me.rank` ve dünün birincisi de aynı. Listede süre (`fmtMs`, `.tm`)
     **yalnızca ilk 10'da aynı puanlı başka oyuncu varsa** görünür (kullanıcı istedi). Yerel test:
     `skor`'da `npx wrangler dev --port 8787`, uygulama `localhost:8150/?skor=http://127.0.0.1:8787`.
+  - **Oda: ara verme** (kullanıcı istedi): `#bPause` "Ara ver" herkes basar → `net.pause(by,false)`; `#pauseBox`
+    kartı (`renderPause`). **Devam et yalnızca ara veren ve oda sahibi** (`unpause` yetki kontrolü). Ara sırasında
+    `hostNext/hostLetter/checkAllPlaced` çalışmaz, `H.pause.left` kalan süre. **Bağlantı kopunca oyun durur**
+    (`lost` → `pause(id,true)`); herkes dönünce kendiliğinden sürer; oda sahibi "X olmadan devam et" der →
+    `H.excused`. (Eski davranış "kopanın harfi kendiliğinden" yalnızca bu karardan sonra.)
+  - **Oda sahibi değişimi:** oda sahibi her `broadcast`'te ve 2,5 sn'de bir `{t:'snap'}` gönderir (`snap()`).
+    Oda sahibi koparsa misafir `hostLost` → `migr`; sıradaki (`rankIn`: listedeki sıra, bağlı olanlar; `quit`
+    ederken `migrate` ile `to`) `claim()` ile aynı `PREFIX+code`'u alır → `restore(s)` (kendisi başa, diğerleri
+    "bağlantı yok", oyun durmuş). Kod doluysa misafir olarak denemeyi sürdürür (en çok 3 dk). Eski oda sahibi
+    `kk-room` ile "Oyuna dön"; kendi peer'ı `unavailable-id` alırsa `demote()`. Yanıtsız bağlantı 15 sn'de
+    kopmuş sayılır. Test: `t-pause.js` (yerel PeerServer :9000).
+  - **Oda sonucunda eşitlik:** puan, sonra en çok 5/4/3/2 harfli kelime (`lensOf`, `cmpLens`), sonra ad A-Z;
+    berabere yok. `maskFor` diğerlerine `lens` de gönderir. Eşitlerde `.tm` "5 harfli: 1 · A-Z", `#tieHint`.
   - **Yerleştirme önizlemesi:** Harf kutuya konunca (`G.tmp`) `scoreGrid` ile oluşacak kelime(ler)
     `.nw` (yeşil, yanıp söner) olur; üstte `#prevTxt` "✓ KALE · +3 puan" (`#callSub` gizlenir).
     Kullanıcı istedi: **puan Yerleştir düğmesinde yazmaz**, kelime yoksa yazı çıkmaz.
