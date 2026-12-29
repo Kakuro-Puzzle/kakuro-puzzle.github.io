@@ -222,6 +222,12 @@ Uygulamaya özel kontroller:
     kopmuş sayılır. Test: `t-pause.js` (yerel PeerServer :9000).
   - **Oda sonucunda eşitlik:** puan, sonra en çok 5/4/3/2 harfli kelime (`lensOf`, `cmpLens`), sonra ad A-Z;
     berabere yok. `maskFor` diğerlerine `lens` de gönderir. Eşitlerde `.tm` "5 harfli: 1 · A-Z", `#tieHint`.
+  - **Günün tabloları** (kullanıcı istedi): sıralama ekranında `#dayTabs` (**Dün solda, Bugün sağda**; açılışta
+    Bugün). Sunucu `grid` (25 harf) ve `pub` sütunları; `POST /share {day,pid,ok}` (bugün/dün); `/board?day=<dün>`.
+    `top[].pub`, `top[].grid` yalnızca pub ise ve **bugün için yalnızca o günü bitirene** (`board(day,pid,see)`;
+    harfler herkese aynı, kopya olmasın). `me.grid`/`me.pub` sahibine. Kendi tablon: sunucu ya da `kk-daily-hist`
+    (bugün+dün). Kart `#dBoardCard`, soru `#dShare`/`#dShareSeg`; sonuç ekranında `renderShare` günün oyununda da
+    açılır, `dailyShare`. Varsayılan gizli. Değişiklikten (29 Aralık) önceki kayıtların tablosu yok.
   - **Yerleştirme önizlemesi:** Harf kutuya konunca (`G.tmp`) `scoreGrid` ile oluşacak kelime(ler)
     `.nw` (yeşil, yanıp söner) olur; üstte `#prevTxt` "✓ KALE · +3 puan" (`#callSub` gizlenir).
     Kullanıcı istedi: **puan Yerleştir düğmesinde yazmaz**, kelime yoksa yazı çıkmaz.
