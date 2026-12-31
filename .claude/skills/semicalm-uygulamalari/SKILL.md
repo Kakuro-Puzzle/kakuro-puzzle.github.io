@@ -229,11 +229,16 @@ Uygulamaya özel kontroller:
     (bugün+dün). Kart `#dBoardCard`, soru `#dShare`/`#dShareSeg`; sonuç ekranında `renderShare` günün oyununda da
     açılır, `dailyShare`. Varsayılan gizli. Değişiklikten (29 Aralık) önceki kayıtların tablosu yok.
   - **Genel sıralama** (kullanıcı kararı): sıralama ekranında üçüncü sekme **Genel** (`#dayTabs` data-d=2,
-    Dün | Bugün | Genel; `showGenel()`). Sunucu `/board?view=genel&pid=` → `genel(pid)`: `GENEL_FROM='2026-12-26'`
-    (harf dağılımının sabitlendiği gün) **tüm zamanlar**, `GENEL_MIN=7` gün şartı, ortalama puan; eşitlikte çok gün,
-    sonra en yüksek tek gün puanı, sonra ad (`localeCompare('tr')`). İlk 20; `me` {avg,n,best,rank|null,need}.
-    Ad: son oynanan gündeki ad. **Puanlar artık silinmez**: 40 günden eskilerde yalnızca `grid=NULL,pub=0` ve `ips`
-    silinir. Türkçe ek yardımcısı `ekle(w,'dan'|'da')` ("26 Aralık'tan", "1 Ocak'ta").
+    Dün | Bugün | Genel; `showGenel()`). Sunucu `/board?view=genel&pid=` → `genel(pid,today)`:
+    `GENEL_FROM='2027-01-01'` (yılbaşı, tüm zamanlar), `GENEL_MIN=1` (gün şartı şimdilik yok), `AKTIF_GUN=7`.
+    Herkes **kendi oynadığı günlerin ortalamasıyla** sıralanır (ağırlıklı ortalama denendi, kullanıcı istemedi).
+    Eşitlikte çok gün, sonra en yüksek tek gün puanı, sonra ad (`localeCompare('tr')`). İlk 20.
+    Son 7 günde oynamayan listede görünmez (puanı silinmez, oynayınca geri gelir). Seri 🔥N (≥2 gösterilir):
+    arka arkaya oynanan gün; bir gün oynanmazsa baştan başlar, bugün henüz oynamadıysa dünden geriye sayılır.
+    `me` {avg,n,best,streak,rank|null,need,inactive}; yanıtta `today` (başlangıç kontrolü sunucu tarihiyle).
+    Üstte tarih/kişi sayısı satırı yok (kullanıcı istemedi). Ad: son oynanan gündeki ad.
+    **Puanlar silinmez**: 40 günden eskilerde yalnızca `grid=NULL,pub=0` ve `ips` silinir.
+    Türkçe ek yardımcısı `ekle(w,'dan'|'da')` ("1 Ocak'tan", "1 Ocak'ta").
   - **Yerleştirme önizlemesi:** Harf kutuya konunca (`G.tmp`) `scoreGrid` ile oluşacak kelime(ler)
     `.nw` (yeşil, yanıp söner) olur; üstte `#prevTxt` "✓ KALE · +3 puan" (`#callSub` gizlenir).
     Kullanıcı istedi: **puan Yerleştir düğmesinde yazmaz**, kelime yoksa yazı çıkmaz.
